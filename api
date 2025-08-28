@@ -1,0 +1,70 @@
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+# Criando a aplicação
+app = FastAPI(
+    title="Cadastro de Estudantes",
+    description="API para gerenciar alunos com operações CRUD.",
+    version="1.0"
+)
+
+# Modelo de dados do estudante
+class Estudante(BaseModel):
+    nome: str
+    serie: str
+    idade: int
+
+# "Banco de dados" em lista (cada item é um dicionário)
+alunos = [
+    {"id": 1, "dados": Estudante(nome="Carlos Lima", serie="2B", idade=16)},
+    {"id": 2, "dados": Estudante(nome="Fernanda Alves", serie="3A", idade=17)},
+]
+
+# Endpoint inicial
+@app.get("/")
+def home():
+    return {"mensagem": "Bem-vindo à API de Estudantes! Use /docs para testar."}
+
+# Listar todos
+@app.get("/alunos")
+def listar():
+    return alunos
+
+# Buscar por id
+@app.get("/alunos/{id}")
+def buscar(id: int):
+    for aluno in alunos:
+        if aluno["id"] == id:
+            return aluno
+    raise HTTPException(status_code=404, detail="Aluno não encontrado")
+
+# Criar novo aluno
+@app.post("/alunos")
+def criar(id: int, estudante: Estudante):
+    for aluno in alunos:
+        if aluno["id"] == id:
+            raise HTTPException(status_code=400, detail="Já existe aluno com esse id")
+    novo = {"id": id, "dados": estudante}
+    alunos.append(novo)
+    return {"mensagem": "Aluno cadastrado com sucesso!", "aluno": novo}
+
+# Atualizar aluno
+@app.put("/alunos/{id}")
+def atualizar(id: int, estudante: Estudante):
+    for aluno in alunos:
+        if aluno["id"] == id:
+            aluno["dados"] = estudante
+            return {"mensagem": "Aluno atualizado!", "aluno": aluno}
+    raise HTTPException(status_code=404, detail="Aluno não encontrado")
+
+# Deletar aluno
+@app.delete("/alunos/{id}")
+def deletar(id: int):
+    for aluno in alunos:
+        if aluno["id"] == id:
+            alunos.remove(aluno)
+            return {"mensagem": "Aluno deletado!"}
+    raise HTTPException(status_code=404, detail="Aluno não encontrado")
+
+
+
