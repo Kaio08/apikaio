@@ -4,7 +4,7 @@ from pydantic import BaseModel
 # Criando a aplicação
 app = FastAPI(
     title="Cadastro de Estudantes",
-    description="API para gerenciar alunos com operações de cadastro.",
+    description="API para gerenciar alunos com operações CRUD.",
     version="1.0"
 )
 
